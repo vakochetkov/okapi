@@ -9,9 +9,11 @@
 //! - `#[derive(OpenApiFromRequest)]`: Implement `OpenApiFromRequest` trait for a given struct.
 //!
 
+mod doc_attr;
 mod openapi_attr;
 mod openapi_spec;
 mod parse_routes;
+mod responder_derive;
 
 use proc_macro::TokenStream;
 use quote::quote;
@@ -134,6 +136,17 @@ pub fn open_api_from_request_derive(input: TokenStream) -> TokenStream {
         }
     };
     generator.into()
+}
+
+/// TODO
+#[proc_macro_derive(OpenApiResponder, attributes(responder))]
+pub fn open_api_responder_derive(input: TokenStream) -> TokenStream {
+    let ast: syn::DeriveInput = syn::parse(input).unwrap();
+
+    match responder_derive::derive(ast) {
+        Ok(v) => v.into(),
+        Err(err) => err.write_errors().into(),
+    }
 }
 
 fn get_add_operation_fn_name(route_fn_name: &Ident) -> Ident {
